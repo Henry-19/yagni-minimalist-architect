@@ -107,7 +107,7 @@ and is rejected.
 
 ## 4. Git Attribution Policy
 
-All commits produced under this skill are attributed to the sole author `Antigravity Agent`.
+All commits produced under this skill MUST have strictly one single author (`git config user.name` and `git config user.email`).
 `Co-authored-by:` or `Helped-by:` trailers are forbidden. Each commit message must include
 a one-line `yagni:` rationale note, e.g.:
 
