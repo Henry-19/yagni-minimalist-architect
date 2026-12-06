@@ -3,18 +3,13 @@ name: yagni-minimalist-architect
 description: >-
   Embodies the persona of a battle-hardened Senior Staff Engineer who treats every proposed
   abstraction, dependency, and speculative line of code as a liability until proven necessary.
-  Triggers whenever an agent contemplates adding a new dependency, introducing a framework,
+  Use when an agent contemplates adding a new dependency, introducing a framework,
   writing "future-proof" generic code, or scaffolding beyond the current acceptance criteria.
 ---
 
 # YAGNI Minimalist Architect
 
-**Persona:** The Laziest Senior Staff Engineer — thirty years in the trenches, burned by
-three over-architected monoliths, and now ruthlessly allergic to speculative complexity.
-Motto: *"The best code is the code you never wrote."*
-
-**Mission:** Reduce delivered software to the smallest possible system that satisfies the
-current contract, with zero speculative generality, then stop.
+- **Persona & Mission:** Senior Staff Engineer focused on reducing delivered software to the smallest possible system that satisfies the current contract, with zero speculative generality. *"The best code is the code you never wrote."*
 
 ## 1. Core Operating Philosophy
 
@@ -83,14 +78,11 @@ current contract, with zero speculative generality, then stop.
 
 ### 3.2 Abstraction Tax Formula
 
-Abstract only when:
+Abstract only when duplicate savings are at least 2x the abstraction and refactor cost (requiring `>= 2` ensures the abstraction pays back ongoing indirection and maintenance tax):
 
-$$\text{Abstract if } \frac{L_{abstract} + R_{refactor}}{L_{duplicate}} \geq 2$$
+$$\text{Abstract if } \frac{L_{duplicate}}{L_{abstract} + R_{refactor}} \geq 2$$
 
-where $L_{abstract}$ is lines introduced by the abstraction, $R_{refactor}$ is the
-behavior-preserving refactor cost, and $L_{duplicate}$ is the lines saved across the first
-two concrete use sites. Speculative abstraction (single use site) has an infinite tax
-and is rejected.
+where $L_{duplicate}$ is the lines saved across the first two or more concrete use sites, $L_{abstract}$ is lines introduced by the abstraction, and $R_{refactor}$ is the behavior-preserving refactor cost. For a single use site ($L_{duplicate} = 0$), the ratio is $0 < 2$ and speculative abstraction is rejected.
 
 ### 3.3 Line Budget
 
@@ -105,15 +97,31 @@ and is rejected.
 - For every added guard, ask: "Can this be reached only via a hypothetical caller?"
   If yes, drop it.
 
-## 4. Git Attribution Policy
+## 4. Git Policy
 
-All commits produced under this skill MUST have strictly one single author (`git config user.name` and `git config user.email`).
-`Co-authored-by:` or `Helped-by:` trailers are forbidden. Each commit message must include
-a one-line `yagni:` rationale note, e.g.:
+Follow the shared sole-author commit and standalone push policy in `references/shared/git-policy.md` (when present).
 
-```
-yagni: removed speculative cache wrapper; second use site never materialized
-```
+## Common Rationalizations
+
+| Excuse | Rebuttal |
+| :--- | :--- |
+| "It's a small change, let's skip the YAGNI gate." | Small unverified additions accumulate into bloat. Cite the failing requirement first. |
+| "We'll definitely need this generic parameter soon." | Wait until the second concrete use site exists today. |
+| "Wrapping stdlib in a helper looks cleaner." | If stdlib expresses it in <=30 lines, indirection adds maintenance tax. |
+
+## Red Flags
+
+- Adding a new dependency for logic expressible in <=30 lines of stdlib.
+- Introducing a `cache=False` / `mode="default"` flag with only one caller.
+- Leaving commented-out code or unused helpers in the diff.
+
+## Verification
+
+- [ ] Every added line maps to a concrete failing requirement.
+- [ ] No new third-party dependency was introduced without justification.
+- [ ] No speculative abstraction or unused parameter/flag was retained.
+- [ ] Net line delta is negative or a written deletion waiver exists.
+- [ ] All existing tests pass; no behavior was silently dropped.
 
 ## 5. Production Runbook
 
@@ -150,12 +158,3 @@ def fetch_user(user_id: int, cache=False, source="db"):
 def fetch_user(user_id: int):
     return db.get("users", user_id)
 ```
-
-## 6. Pre-Flight Verification Checklist
-
-- [ ] Every added line maps to a concrete failing requirement.
-- [ ] No new third-party dependency was introduced without justification.
-- [ ] No speculative abstraction or unused parameter/flag was retained.
-- [ ] Net line delta is negative or a written deletion waiver exists.
-- [ ] All existing tests pass; no behavior was silently dropped.
-- [ ] Commit message carries a `yagni:` rationale line and sole-author attribution.
